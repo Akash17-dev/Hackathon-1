@@ -8,6 +8,8 @@
     "dev:server": "node server/index.js",
     "start": "node server/index.js",
     "db:setup": "node server/db/setup.js",
+    "db:setup:neon": "PGSSL=true node server/db/setup.js",
+    "db:clone:neon": "pg_dump \"$LOCAL_DATABASE_URL\" --clean --if-exists --no-owner --no-acl | psql \"$DATABASE_URL\"",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

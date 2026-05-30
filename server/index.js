@@ -6,7 +6,7 @@ import rateLimit from 'express-rate-limit'
 import { api } from './routes/api.js'
 import { pool } from './db/pool.js'
 
-const app = express()
+export const app = express()
 const port = Number(process.env.PORT || 4000)
 
 app.use(helmet())
@@ -26,6 +26,10 @@ app.use((err, _req, res, next) => {
   res.status(500).json({ message: 'Something went wrong on the server.' })
 })
 
-app.listen(port, () => {
-  console.log(`API server listening on http://localhost:${port}`)
-})
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`API server listening on http://localhost:${port}`)
+  })
+}
+
+export default app

@@ -9,6 +9,7 @@ import { dbConfig } from './pool.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 async function ensureDatabase() {
+  if (process.env.DATABASE_URL) return
   const admin = new pg.Client({ ...dbConfig, database: 'postgres' })
   await admin.connect()
   const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [dbConfig.database])
@@ -21,6 +22,8 @@ async function ensureDatabase() {
 async function setupSchema() {
   const client = new pg.Client(dbConfig)
   await client.connect()
+  await client.query('CREATE SCHEMA IF NOT EXISTS public')
+  await client.query('SET search_path TO public')
   const schema = await fs.readFile(path.join(__dirname, 'schema.sql'), 'utf8')
   await client.query(schema)
 
@@ -52,7 +55,7 @@ async function setupSchema() {
 try {
   await ensureDatabase()
   await setupSchema()
-  console.log(`Database "${dbConfig.database}" is ready.`)
+  console.log(process.env.DATABASE_URL ? 'Neon/PostgreSQL database is ready.' : `Database "${dbConfig.database}" is ready.`)
   console.log('Seeded manager logins: akash / akash, shiva / shiva')
 } catch (error) {
   console.error(error)
